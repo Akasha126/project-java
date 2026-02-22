@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Candidate Login – InternMatch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+    <div class="bg-particles" id="particles"></div>
+    <nav class="navbar">
+        <div class="nav-brand"><span class="nav-logo">⚡</span><span>InternMatch</span></div>
+        <a href="index.html" class="nav-back">← Home</a>
+    </nav>
+
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="auth-icon">🎓</div>
+            <h1 class="auth-title">Student Login</h1>
+            <p class="auth-subtitle">Welcome back! Sign in to your account.</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="your@gmail.com" required />
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="loginBtn">Sign In</button>
+            </form>
+
+            <p style="text-align:center;margin-top:20px;color:var(--text-muted);font-size:0.88rem;">
+                Don't have an account? <a href="candidate-register.html" style="color:var(--blue);">Register here</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            btn.innerHTML = '<span class="spinner"></span> Signing in…';
+            btn.disabled = true;
+            const data = await apiPost('/candidate/login', {
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            });
+            if (data.id) {
+                saveSession('candidate', data);
+                showToast('Welcome back, ' + data.name + '! 🎉', 'success');
+                setTimeout(() => location.href = 'candidate-dashboard.html', 800);
+            } else {
+                showToast(data.message || 'Invalid credentials', 'error');
+                btn.innerHTML = 'Sign In'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
