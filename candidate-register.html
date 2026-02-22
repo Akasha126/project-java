@@ -248,14 +248,37 @@
       `;
         }
 
+        async function submitFormLegacy() { }
+        // Firebase submission is in the module script block below
+    </script>
+    <script type="module">
+        import { auth, createUserWithEmailAndPassword } from './firebase-config.js';
+
         async function submitForm() {
             const btn = document.getElementById('submitBtn');
-            btn.innerHTML = '<span class="spinner"></span> Registering…';
-            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> Registering…'; btn.disabled = true;
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Step 1 — Create Firebase Auth account
+            try {
+                await createUserWithEmailAndPassword(auth, email, password);
+            } catch (err) {
+                const msgs = {
+                    'auth/email-already-in-use': 'Email already registered. Try logging in.',
+                    'auth/weak-password': 'Password must be at least 6 characters.',
+                    'auth/invalid-email': 'Invalid email address.'
+                };
+                showToast(msgs[err.code] || 'Firebase: ' + err.message, 'error');
+                btn.innerHTML = '🚀 Create Account'; btn.disabled = false;
+                return;
+            }
+
+            // Step 2 — Save full profile to Java/SQLite backend
             const data = await apiPost('/candidate/register', {
                 name: document.getElementById('name').value,
-                email: document.getElementById('email').value,
-                password: document.getElementById('password').value,
+                email, password,
                 phone: document.getElementById('phone').value,
                 adhar: document.getElementById('adhar').value,
                 school: document.getElementById('school').value,
@@ -271,6 +294,7 @@
                 hobbies: document.getElementById('hobbies').value,
                 description: document.getElementById('description').value
             });
+
             if (data.success) {
                 showToast('Account created! Please log in. 🎉', 'success');
                 setTimeout(() => location.href = 'candidate-login.html', 1200);
@@ -279,6 +303,7 @@
                 btn.innerHTML = '🚀 Create Account'; btn.disabled = false;
             }
         }
+        window.submitForm = submitForm;
     </script>
 </body>
 

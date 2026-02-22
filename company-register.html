@@ -82,6 +82,9 @@
         }).catch(() => {
             document.getElementById('companyCode').innerHTML = '<option value="">Could not load – enter code manually</option>';
         });
+    </script>
+    <script type="module">
+        import { auth, createUserWithEmailAndPassword } from './firebase-config.js';
 
         document.getElementById('regForm').addEventListener('submit', async e => {
             e.preventDefault();
@@ -99,6 +102,21 @@
             btn.innerHTML = '<span class="spinner"></span> Registering…';
             btn.disabled = true;
 
+            // Step 1: Create Firebase account
+            try {
+                await createUserWithEmailAndPassword(auth, email, pass);
+            } catch (err) {
+                const msgs = {
+                    'auth/email-already-in-use': 'This email is already registered in Firebase.',
+                    'auth/weak-password': 'Password must be at least 6 characters.',
+                    'auth/invalid-email': 'Invalid email address.'
+                };
+                showToast(msgs[err.code] || 'Firebase error: ' + err.message, 'error');
+                btn.innerHTML = 'Create Company Account'; btn.disabled = false;
+                return;
+            }
+
+            // Step 2: Save to Java backend
             const data = await apiPost('/company/register', {
                 name: document.getElementById('name').value,
                 email, password: pass, contact,

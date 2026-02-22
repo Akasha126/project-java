@@ -120,7 +120,20 @@
         </div>
     </div>
 
-    <script src="app.js"></script>
+    <script type="module">
+        import { auth, signOut } from './firebase-config.js';
+        window.logout = async function () {
+            try {
+                await signOut(auth);
+                clearSession();
+                location.href = 'index.html';
+            } catch (err) {
+                console.error('Firebase signout error:', err);
+                clearSession();
+                location.href = 'index.html';
+            }
+        };
+    </script>
     <script>
         const company = getSession('company');
         if (!company) { location.href = 'company-login.html'; }
